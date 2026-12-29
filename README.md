@@ -8,8 +8,8 @@ OK. I’m chatting long time. Go to instruction.
 # iOS for install my application: 26.5 (i don't know why 26.5, i selected 18 ios in Xcode)
   
 Go to my releases  
-Install file iFileTerm.ipa (".ipa" - This extension installs any applications from your PC!)
-And this is .ipa download in iLoader
+Install file iFileTerm.ipa (".ipa" - This extension installs any applications from your PC!)  
+And this is .ipa download in iLoader  
 
 # Install iLoader from Mac (minimum macOS version: 10.13 High Sierra or later is required, Sideloading):
 Open Safari. (or your Browser, or GitHub)  
