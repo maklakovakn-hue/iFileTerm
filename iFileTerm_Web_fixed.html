@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101116">
+<title>iFileTerm — Web Edition</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b22;--accent:#7798ff;--text:#f4f5f8;--muted:#969aa7;--line:#292c36;--green:#32d583;--red:#ff6b78}
+*{box-sizing:border-box}body{margin:0;background:#090a0f;color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(100%,520px);height:min(900px,calc(100dvh - 36px));min-height:540px;background:var(--bg);border:1px solid #252833;border-radius:26px;box-shadow:0 24px 80px #0009;display:flex;flex-direction:column;overflow:hidden}
+header{padding:18px 17px 12px;display:flex;justify-content:space-between;align-items:center}.brand{font-size:17px;font-weight:750;letter-spacing:-.4px}.sub{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-top:2px}.status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px #32d58399}
+.tabs{display:flex;margin:0 12px 10px;padding:3px;background:#242630;border-radius:20px;gap:3px}.tabs button{flex:1;border:0;border-radius:17px;padding:8px;color:#aeb2bf;background:transparent;font:600 12px inherit}.tabs button.active{background:#777b86;color:white;box-shadow:0 2px 6px #0005}
+main{flex:1;min-height:0;margin:0 10px 8px;background:#171820;border:1px solid #20222d;border-radius:14px;overflow:auto;padding:12px;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.output{white-space:pre-wrap;overflow-wrap:anywhere}.muted{color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}.blue{color:var(--accent)}
+.inputbar{display:flex;align-items:center;gap:8px;margin:0 10px 12px;padding:7px 8px 7px 12px;background:#191b25;border:1px solid #292d3b;border-radius:13px}.prompt{font:12px ui-monospace,monospace;color:var(--accent)}input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);font:12px ui-monospace,monospace}input::placeholder{color:#646978}.send{border:0;background:var(--accent);color:#101321;border-radius:50%;width:27px;height:27px;font-size:17px;font-weight:800;cursor:pointer}
+.filehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.path{color:var(--muted);font-size:11px;overflow-wrap:anywhere}.filelist{display:flex;flex-direction:column;gap:5px}.file{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid transparent;border-radius:9px;cursor:pointer}.file:hover{background:#222530;border-color:#303545}.file .ico{width:24px;text-align:center;font-size:17px}.file .fname{flex:1}.file small{color:var(--muted);font-size:10px}.toolbar{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.tool{background:#242835;border:1px solid #34394a;color:#dce1f0;border-radius:8px;padding:7px 10px;font-size:11px;cursor:pointer}.tool:hover{border-color:var(--accent)}
+footer{padding:0 14px 12px;text-align:center;color:#646978;font-size:10px}
+@media(min-width:650px){body{padding:28px}.app{height:min(900px,calc(100dvh - 56px))}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">iFileTerm</div><div class="sub">Terminal &amp; File Manager · Web Edition</div></div><div class="status"><span class="dot"></span> Virtual</div></header>
+<nav class="tabs"><button id="termTab" class="active">Terminal</button><button id="filesTab">Files</button></nav>
+<main id="terminal" aria-label="Terminal output"><div id="output" class="output"><span class="blue">iFileTerm Terminal</span>
+Virtual mode
+Type 'help' to see available commands.
+
+<span class="muted">This is an isolated browser filesystem. It does not access your phone or computer files.</span></div></main>
+<main id="files" hidden aria-label="File manager">
+  <div class="filehead"><div><div style="font-weight:700">Files</div><div class="path" id="filePath">/home/user</div></div><button class="tool" id="upBtn">↑ Up</button></div>
+  <div class="filelist" id="fileList"></div>
+  <div class="toolbar"><button class="tool" id="newFile">＋ New file</button><button class="tool" id="newFolder">＋ New folder</button><button class="tool" id="refresh">↻ Refresh</button></div>
+</main>
+<div class="inputbar" id="inputbar"><span class="prompt">›</span><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter command..."><button class="send" id="send" aria-label="Run command">↑</button></div>
+<footer>Browser simulation · Changes stay in this page</footer>
+</div>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const terminal=$('terminal'), files=$('files'), output=$('output'), input=$('command');
+ let cwd='/home/user', active='term', history=[], historyIndex=0;
+ const fs={
+  '/':{type:'dir',children:['home','etc','tmp','var']},
+  '/home':{type:'dir',children:['user']},
+  '/home/user':{type:'dir',children:['Documents','Downloads','Pictures','readme.txt']},
+  '/home/user/Documents':{type:'dir',children:['notes.txt']},
+  '/home/user/Downloads':{type:'dir',children:[]},
+  '/home/user/Pictures':{type:'dir',children:[]},
+  '/etc':{type:'dir',children:['hostname','os-release']},
+  '/tmp':{type:'dir',children:[]},
+  '/var':{type:'dir',children:[]},
+  '/home/user/readme.txt':{type:'file',content:'Welcome to iFileTerm Web Edition.\nThis is a virtual filesystem.'},
+  '/home/user/Documents/notes.txt':{type:'file',content:'My iFileTerm notes.\nTry: help'},
+  '/etc/hostname':{type:'file',content:'ifileterm-web'},
+  '/etc/os-release':{type:'file',content:'NAME="iFileTerm Virtual Environment"\\nVERSION="1.0"'}
+ };
+ const norm=(p,base=cwd)=>{let parts=(p.startsWith('/')?p:base+'/'+p).split('/'),out=[];for(const x of parts){if(!x||x==='.')continue;if(x==='..')out.pop();else out.push(x)}return '/'+out.join('/')};
+ const parent=p=>p==='/'?'/':p.slice(0,p.lastIndexOf('/'))||'/';
+ const name=p=>p==='/'?'/':p.split('/').pop();
+ const write=(s='',cls='')=>{let span=document.createElement('span');if(cls)span.className=cls;span.textContent=s;output.append(span);output.append(document.createTextNode('\n'));terminal.scrollTop=terminal.scrollHeight};
+ const exists=p=>Object.prototype.hasOwnProperty.call(fs,p);
+ const dir=p=>exists(p)&&fs[p].type==='dir';
+ const err=s=>write(s,'bad');
+ const shellPrompt=()=>cwd+' $ ';
+ function list(p=cwd){$('filePath').textContent=p;let el=$('fileList');el.replaceChildren();if(!dir(p)){el.textContent='Not a directory';return}let children=fs[p].children||[];if(!children.length){let e=document.createElement('div');e.className='muted';e.textContent='This folder is empty';el.append(e)}children.forEach(n=>{let full=norm(n,p),item=fs[full],row=document.createElement('div');row.className='file';let ico=document.createElement('span');ico.className='ico';ico.textContent=item.type==='dir'?'📁':'📄';let label=document.createElement('span');label.className='fname';label.textContent=n;let meta=document.createElement('small');meta.textContent=item.type==='dir'?'Folder':item.content.length+' B';row.append(ico,label,meta);row.onclick=()=>{if(item.type==='dir'){cwd=full;list()}else openFile(full)};el.append(row)})}
+ function openFile(p){write('--- '+p+' ---');write(fs[p].content);write('--- end ---');setTab('term')}
+ function setTab(t){active=t;terminal.hidden=t!=='term';files.hidden=t!=='files';$('termTab').classList.toggle('active',t==='term');$('filesTab').classList.toggle('active',t==='files');$('inputbar').style.display=t==='term'?'flex':'none';if(t==='files')list()}
+ function addChild(p,n){if(!dir(p))return false;if(fs[p].children.includes(n))return false;fs[p].children.push(n);return true}
+ function execute(raw){let line=raw.trim();if(!line)return;write(shellPrompt()+line,'blue');history.push(line);historyIndex=history.length;let parts=line.match(/"(?:[^"]*)"|'(?:[^']*)'|\S+/g)||[];let args=parts.map(x=>x.replace(/^["']|["']$/g,''));let cmd=args.shift().toLowerCase(),a=args[0];
+ switch(cmd){
+ case 'help': write('Available commands:');write('  help                 Show this help');write('  ls [path]            List directory');write('  pwd                  Print current directory');write('  cd [path]            Change directory');write('  cat <file>           Read a text file');write('  touch <file>         Create an empty file');write('  mkdir <dir>          Create a directory');write('  write <file> <text>  Replace file contents');write('  rm <path>            Delete file or empty directory');write('  mv <src> <dest>      Rename/move item');write('  clear                Clear terminal');write('  date                 Show browser date');write('  echo <text>          Print text');write('  whoami               Show current user');write('  uname                Show environment');write('  tree                 Show directory tree');break;
+ case 'pwd':write(cwd);break;
+ case 'ls':{let p=norm(a||'.');if(!dir(p)){err('ls: not a directory: '+p);break}let c=fs[p].children;write(c.length?c.map(n=>n+(dir(norm(n,p))?'/':'')).join('   '):'(empty)');break}
+ case 'cd':{let p=norm(a||'/home/user');if(!dir(p)){err('cd: directory not found: '+p)}else cwd=p;break}
+ case 'cat':{if(!a){err('cat: missing file name');break}let p=norm(a);if(!exists(p)||fs[p].type!=='file')err('cat: file not found: '+p);else write(fs[p].content);break}
+ case 'touch':case 'mkdir':{if(!a){err(cmd+': missing name');break}let p=norm(a),par=parent(p),n=name(p);if(exists(p)){err(cmd+': already exists');break}if(!dir(par)){err(cmd+': parent directory does not exist');break}fs[p]=cmd==='mkdir'?{type:'dir',children:[]}:{type:'file',content:''};addChild(par,n);write((cmd==='mkdir'?'Created directory ':'Created file ')+p,'good');break}
+ case 'write':{if(!a||args.length<2){err('Usage: write <file> <text>');break}let p=norm(a);if(!exists(p)||fs[p].type!=='file'){err('write: file not found: '+p);break}fs[p].content=args.slice(1).join(' ');write('Saved '+p,'good');break}
+ case 'rm':{if(!a){err('rm: missing path');break}let p=norm(a);if(!exists(p)){err('rm: not found: '+p);break}if(dir(p)&&fs[p].children.length){err('rm: directory not empty');break}let par=parent(p);fs[par].children=fs[par].children.filter(x=>x!==name(p));delete fs[p];write('Removed '+p,'good');break}
+ case 'mv':{if(!a||!args[1]){err('Usage: mv <source> <destination>');break}let src=norm(a),dst=norm(args[1]),par=parent(dst);if(!exists(src)){err('mv: source not found');break}if(exists(dst)){err('mv: destination already exists');break}if(!dir(par)){err('mv: destination folder not found');break}let oldPar=parent(src);fs[par].children.push(name(dst));fs[oldPar].children=fs[oldPar].children.filter(x=>x!==name(src));fs[dst]=fs[src];delete fs[src];write('Moved to '+dst,'good');break}
+ case 'echo':write(args.join(' '));break;
+ case 'whoami':write('user');break;
+ case 'uname':write('iFileTerm Virtual Web Environment');break;
+ case 'date':write(new Date().toString());break;
+ case 'tree':{function walk(p,prefix=''){let c=fs[p].children||[];c.forEach((n,i)=>{let q=norm(n,p),last=i===c.length-1;write(prefix+(last?'└── ':'├── ')+n+(dir(q)?'/':''));if(dir(q))walk(q,prefix+(last?'    ':'│   '))})}write(cwd);walk(cwd);break}
+ case 'clear':output.textContent='';break;
+ default:err(cmd+': command not found. Type "help".')
+ }
+ }
+ $('send').onclick=()=>{execute(input.value);input.value='';input.focus()};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){$('send').click()}else if(e.key==='ArrowUp'){e.preventDefault();if(historyIndex>0)input.value=history[--historyIndex]}else if(e.key==='ArrowDown'){e.preventDefault();if(historyIndex<history.length-1)input.value=history[++historyIndex];else{historyIndex=history.length;input.value=''}}});
+ $('termTab').onclick=()=>setTab('term');$('filesTab').onclick=()=>setTab('files');
+ $('upBtn').onclick=()=>{cwd=parent(cwd);list()};$('refresh').onclick=()=>list();
+ $('newFile').onclick=()=>{let n=promptName('Имя нового файла:','new-file.txt');if(!n)return;let p=norm(n);if(exists(p)||!dir(parent(p))){alert('Нельзя создать файл: путь занят или папка не существует.');return}fs[p]={type:'file',content:''};addChild(parent(p),name(p));list()};
+ $('newFolder').onclick=()=>{let n=promptName('Имя новой папки:','NewFolder');if(!n)return;let p=norm(n);if(exists(p)||!dir(parent(p))){alert('Нельзя создать папку: путь занят или папка не существует.');return}fs[p]={type:'dir',children:[]};addChild(parent(p),name(p));list()};
+ function promptName(msg,def){return window.prompt(msg,def)}
+ list();input.focus();
+})();
+</script>
+</body>
+</html>
