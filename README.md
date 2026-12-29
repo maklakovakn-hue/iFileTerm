@@ -6,7 +6,9 @@ Due to the fact that I russian, and i specially wrote this README.md on English 
 OK. I’m chatting long time. Go to instruction.
 
 # iOS for install my application: 26.5 (i don't know why 26.5, i selected 18 ios in Xcode)
-  
+
+# Your iPhone must be password-protected and running iOS 26.5!
+
 Go to my releases  
 Install file iFileTerm.ipa (".ipa" - This extension installs any applications from your PC!)  
 And this is .ipa download in iLoader  
