@@ -43,3 +43,67 @@ Select file iloader-windows-x64.exe
 Install this file  
 Open file  
 Follow the instructions in iLoader  
+
+## 📦 Other ways to install
+
+iFileTerm is not on the App Store, so it has to be sideloaded.
+Pick the method that suits you.
+
+| Method | Computer needed | Refresh |
+|---|---|---|
+| SideStore | First setup only | On the iPhone |
+| AltStore | Yes | Via AltServer |
+| Sideloadly | Yes | From the computer |
+
+### SideStore (recommended)
+
+SideStore is an app store that lives on your iPhone and
+installs `.ipa` files using your own Apple ID.
+
+1. Install **LocalDevVPN** from the App Store.
+2. Install [iloader](https://github.com/nab138/iloader/releases)
+   on your computer.
+3. Connect your iPhone, tap "Trust" and sign in with your Apple ID.
+4. In iloader, choose **SideStore (Stable)**.
+5. On your iPhone, trust the developer profile and enable
+   Developer Mode.
+6. Turn on LocalDevVPN and open SideStore.
+7. Refresh SideStore itself in **My Apps**.
+8. Download `iFileTerm.ipa`, tap **+** in **My Apps**
+   and select the file.
+
+To keep the app working, refresh it at least once every 7 days
+(Wi-Fi and LocalDevVPN must be on).
+
+**Refresh not working?** Update SideStore and LocalDevVPN,
+then replace the pairing file using iloader.
+
+Website: https://sidestore.io
+
+### AltStore
+
+1. Install **AltServer** on your Mac or Windows PC.
+2. Connect your iPhone and use AltServer to install AltStore.
+3. Trust the developer profile and enable Developer Mode.
+4. Open AltStore → **My Apps** → **+** and select `iFileTerm.ipa`.
+
+To refresh, keep AltServer running on a computer
+in the same Wi-Fi network.
+
+Website: https://altstore.io
+
+### Sideloadly
+
+1. Install Sideloadly on your Mac or Windows PC.
+2. Connect your iPhone with a cable.
+3. Drag `iFileTerm.ipa` into Sideloadly.
+4. Enter your Apple ID and click **Start**.
+5. Trust the developer profile and enable Developer Mode.
+
+Website: https://sideloadly.io
+
+### ⚠️ Free Apple ID limits
+
+- Apps expire after **7 days** and need to be refreshed.
+- Only **3** sideloaded apps can be active at once
+  (SideStore and AltStore count too).
