@@ -107,3 +107,25 @@ Website: https://sideloadly.io
 - Apps expire after **7 days** and need to be refreshed.
 - Only **3** sideloaded apps can be active at once
   (SideStore and AltStore count too).
+
+## 🔑 What is Anisette?
+
+Anisette is a set of device data that Apple asks for when you
+sign in with your Apple ID. Sideloading tools need it to sign
+apps. You can't skip it, but usually it works automatically.
+
+- **SideStore** gets it from a public Anisette server.
+- **AltStore** gets it through AltServer on your computer
+  (on Windows, install iTunes and iCloud from Apple's website,
+  not from the Microsoft Store).
+
+### Login or refresh errors?
+
+If SideStore shows an Anisette error or can't sign in:
+
+1. Open SideStore → **Settings** → **Anisette Servers**.
+2. Choose another server from the list.
+3. Try to sign in or refresh again.
+
+> Use only servers you trust. You can also sign in with a
+> separate Apple ID created just for sideloading.
