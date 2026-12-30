@@ -19,7 +19,7 @@
 
 # Your iPhone must be password-protected and running not less iOS 26.5!
 
-Go to my releases  
+Go to my releases  (or install in this page)
 Install file iFileTerm.ipa (".ipa" - This extension installs any applications from your PC!)  
 And this is .ipa download in iLoader  
 
